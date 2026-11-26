@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DataTables Bangla Export</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5c4d'/%3E%3Ctext x='16' y='21' font-size='12' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3E%E0%A6%AC%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="assets/vendor/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/vendor/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="assets/vendor/css/buttons.bootstrap5.min.css">
+    <link rel="stylesheet" href="assets/vendor/css/responsive.bootstrap5.min.css">
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body class="bg-body-tertiary">
+<nav class="navbar bg-white border-bottom py-2">
+    <div class="container-fluid px-2">
+        <span class="navbar-brand d-flex align-items-center gap-2 fs-6 fw-semibold mb-0">
+            <span class="brand-mark">বাং</span>
+            <span class="lh-sm">DataTables Bangla Export<small class="d-block fw-normal text-body-secondary brand-sub">বাংলা + English: PDF, Excel, CSV &amp; Print</small></span>
+        </span>
+        <span class="small text-body-secondary d-none d-sm-inline" id="loadTime"></span>
+    </div>
+</nav>
+
+<main class="container-fluid p-2">
+    <div class="row g-2 mb-2">
+        <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body p-2"><div class="stat-label">Total Records <span class="stat-bn"><span class="d-none d-sm-inline">/ </span>মোট রেকর্ড</span></div><div class="stat-value" id="statTotal">0</div><div class="stat-sub" id="statTotalBn">0</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body p-2"><div class="stat-label">Filtered Records <span class="stat-bn"><span class="d-none d-sm-inline">/ </span>ফিল্টারকৃত রেকর্ড</span></div><div class="stat-value" id="statFiltered">0</div><div class="stat-sub" id="statFilteredBn">0</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body p-2"><div class="stat-label">Filtered Amount <span class="stat-bn"><span class="d-none d-sm-inline">/ </span>মোট পরিমাণ</span></div><div class="stat-value text-success-emphasis" id="statAmount">৳ 0.00</div><div class="stat-sub" id="statAmountBn">৳ 0.00</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body p-2"><div class="stat-label">Average Donation <span class="stat-bn"><span class="d-none d-sm-inline">/ </span>গড় অনুদান</span></div><div class="stat-value" id="statAverage">৳ 0.00</div><div class="stat-sub" id="statAverageBn">৳ 0.00</div></div></div></div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white p-2 d-flex flex-wrap align-items-center gap-2">
+            <h1 class="h6 fw-semibold mb-0 me-auto">Donation Register <span class="fw-normal text-body-secondary">/ অনুদান রেজিস্টার</span></h1>
+            <button type="button" id="btnClear" class="btn btn-sm btn-outline-danger d-none">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg> <span class="d-none d-sm-inline">Clear Filter</span><span class="d-sm-none">Clear</span>
+            </button>
+            <div class="dropdown">
+                <button type="button" id="btnExport" class="btn btn-sm btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" disabled>
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14"/></svg> <span>Export</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li><a class="dropdown-item" href="javascript:void(0);" data-export="excel"><span class="dot bg-success"></span>Excel (.xlsx)</a></li>
+                    <li><a class="dropdown-item" href="javascript:void(0);" data-export="csv"><span class="dot bg-primary"></span>CSV (.csv)</a></li>
+                    <li><a class="dropdown-item" href="javascript:void(0);" data-export="pdf"><span class="dot bg-danger"></span>PDF (.pdf)</a></li>
+                    <li><hr class="dropdown-divider my-1"></li>
+                    <li><a class="dropdown-item" href="javascript:void(0);" data-export="print"><span class="dot bg-secondary"></span>Print</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card-body p-2 border-bottom">
+            <div class="row g-2">
+                <div class="col-12 col-md-4 col-xl-3">
+                    <label for="fQ" class="form-label mb-0 small fw-semibold">Search</label>
+                    <input type="search" id="fQ" class="form-control form-control-sm" placeholder="নাম, রসিদ, মোবাইল / Name, receipt..." autocomplete="off">
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <label for="fFund" class="form-label mb-0 small fw-semibold">Fund</label>
+                    <select id="fFund" class="form-select form-select-sm"><option value="">All Funds</option></select>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <label for="fMethod" class="form-label mb-0 small fw-semibold">Method</label>
+                    <select id="fMethod" class="form-select form-select-sm"><option value="">All Methods</option></select>
+                </div>
+                <div class="col-6 col-md-4 col-xl-1">
+                    <label for="fStatus" class="form-label mb-0 small fw-semibold">Status</label>
+                    <select id="fStatus" class="form-select form-select-sm"><option value="">All</option></select>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <label for="fDistrict" class="form-label mb-0 small fw-semibold">District</label>
+                    <select id="fDistrict" class="form-select form-select-sm"><option value="">All Districts</option></select>
+                </div>
+                <div class="col-12 col-md-4 col-xl-2">
+                    <label class="form-label mb-0 small fw-semibold">Date Range</label>
+                    <div class="input-group input-group-sm">
+                        <input type="date" id="fFrom" class="form-control" aria-label="From date">
+                        <input type="date" id="fTo" class="form-control" aria-label="To date">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-2 position-relative">
+            <table id="donationTable" class="table table-sm table-striped table-hover align-middle w-100 mb-0">
+                <thead class="table-light">
+                <tr><th>#</th><th>Receipt No</th><th>Donor</th><th>Mobile</th><th>District</th><th>Fund</th><th>Method</th><th>Date</th><th>Status</th><th>Remarks</th><th class="text-end">Amount (৳)</th></tr>
+                </thead>
+                <tfoot>
+                <tr><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th class="text-end">Total</th><th class="text-end text-nowrap" id="footTotal">৳ 0.00</th></tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</main>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-2">
+    <div id="toast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex"><div class="toast-body small" id="toastBody"></div><button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div>
+    </div>
+</div>
+
+<script src="assets/vendor/js/jquery.min.js"></script>
+<script src="assets/vendor/js/bootstrap.bundle.min.js"></script>
+<script src="assets/vendor/js/dataTables.min.js"></script>
+<script src="assets/vendor/js/dataTables.bootstrap5.min.js"></script>
+<script src="assets/vendor/js/dataTables.buttons.min.js"></script>
+<script src="assets/vendor/js/buttons.bootstrap5.min.js"></script>
+<script src="assets/vendor/js/dataTables.responsive.min.js"></script>
+<script src="assets/vendor/js/responsive.bootstrap5.min.js"></script>
+<script src="assets/vendor/js/jszip.min.js"></script>
+<script src="assets/vendor/js/pdfmake.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/exports.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
