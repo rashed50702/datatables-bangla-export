@@ -7,8 +7,8 @@ No build step, no backend. All libraries and fonts are bundled locally, so it al
 ## Features
 
 - 5,000 generated donation records with mixed Bangla/English names, districts, funds, methods and remarks
-- Filters for search, fund, method, status, district and date range, kept in the URL so they survive a reload, with a clear-filter button
-- Live summary cards and a footer total for the filtered rows
+- Filters for search, fund, method, status and district, kept in the URL so they survive a reload, with a clear-filter button
+- Bilingual summary cards (Bangla digits included) and a footer total for the filtered rows, also shown in the PDF export
 - Responsive table with collapsible row details on mobile
 - Single **Export** dropdown:
   - **PDF**: pdfmake with an embedded Hind Siliguri font, A4 landscape, repeating header row and page numbers

@@ -105,7 +105,22 @@ window.Exports = (() => {
             { text: org.address, fontSize: 9, alignment: 'center' },
             { text: org.department, fontSize: 10.5, bold: true, alignment: 'center', margin: [0, 2, 0, 0] },
             { text: reportTitle, fontSize: 11, bold: true, alignment: 'center', margin: [0, 6, 0, 2] },
-            { text: meta.line, fontSize: 8, alignment: 'center', margin: [0, 0, 0, 4] },
+            { text: meta.line, fontSize: 8, alignment: 'center', margin: [0, 0, 0, 6] },
+            {
+                table: {
+                    widths: ['*', '*', '*', '*'],
+                    body: [meta.cards.map((c) => ({
+                        stack: [
+                            { text: [{ text: c.en.toUpperCase(), bold: true, color: '#1a4f6e' }, { text: ` / ${c.bn}` }], fontSize: 7.5 },
+                            { text: c.value, fontSize: 12, bold: true, margin: [0, 1, 0, 0] },
+                            { text: c.sub, fontSize: 8 }
+                        ],
+                        fillColor: '#f4f8fa'
+                    }))]
+                },
+                layout: { hLineWidth: () => 0.6, vLineWidth: () => 0.6, hLineColor: () => '#cdd9e0', vLineColor: () => '#cdd9e0', paddingTop: () => 4, paddingBottom: () => 3, paddingLeft: () => 6, paddingRight: () => 6 },
+                margin: [0, 0, 0, 6]
+            },
             table
         ];
         doc.footer = (page, pages) => ({

@@ -2,7 +2,7 @@ $(function () {
     const { rows: ROWS, fonts } = window.APP_CONFIG;
     const { FUNDS, METHODS, STATUSES, DISTRICTS, generate } = window.DonationData;
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const FILTERS = { q: '#fQ', fund: '#fFund', method: '#fMethod', status: '#fStatus', district: '#fDistrict', from: '#fFrom', to: '#fTo' };
+    const FILTERS = { q: '#fQ', fund: '#fFund', method: '#fMethod', status: '#fStatus', district: '#fDistrict' };
     const STATUS_CLASS = { Received: 'bg-success-subtle text-success-emphasis', Pending: 'bg-info-subtle text-info-emphasis', Refunded: 'bg-danger-subtle text-danger-emphasis' };
     const PHONE = '<svg class="icon icon-sm me-1" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
 
@@ -36,7 +36,8 @@ $(function () {
 
     const syncUrl = () => {
         const url = new URL(location.href);
-        Object.keys(FILTERS).forEach((k) => state[k] ? url.searchParams.set(k, state[k]) : url.searchParams.delete(k));
+        url.search = '';
+        Object.keys(FILTERS).forEach((k) => state[k] && url.searchParams.set(k, state[k]));
         history.replaceState(null, '', url);
         $('#btnClear').toggleClass('d-none', !Object.values(state).some(Boolean));
     };
@@ -44,7 +45,6 @@ $(function () {
     const filterSummary = () => {
         const district = DISTRICTS.find(([en]) => en === state.district);
         const parts = [['Fund', state.fund], ['Method', state.method], ['Status', state.status], ['District', district ? `${district[0]} / ${district[1]}` : ''], ['Search', state.q]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
-        if (state.from || state.to) parts.push(`Date: ${state.from ? fmtDate(state.from) : 'Start'} to ${state.to ? fmtDate(state.to) : 'Today'}`);
         return parts.length ? parts.join(' | ') : 'All records';
     };
 
@@ -88,9 +88,7 @@ $(function () {
         (!state.fund || r.fund === state.fund) &&
         (!state.method || r.method === state.method) &&
         (!state.status || r.status === state.status) &&
-        (!state.district || r.districtKey === state.district) &&
-        (!state.from || r.date >= state.from) &&
-        (!state.to || r.date <= state.to));
+        (!state.district || r.districtKey === state.district));
 
     new DataTable.Buttons(table, {
         buttons: window.Exports.build({
@@ -98,8 +96,14 @@ $(function () {
             total: () => filteredTotal,
             busy: (on) => $('#btnExport').prop('disabled', on).find('span').text(on ? 'Exporting...' : 'Export'),
             meta: () => {
-                const now = stamp();
+                const now = stamp(), all = table.rows().count(), n = table.rows({ search: 'applied' }).count(), avg = n ? filteredTotal / n : 0;
                 return {
+                    cards: [
+                        { en: 'Total Records', bn: 'মোট রেকর্ড', value: count(all), sub: `${bn(count(all))} টি দান` },
+                        { en: 'Filtered Records', bn: 'ফিল্টারকৃত রেকর্ড', value: count(n), sub: `${bn(count(n))} টি দান` },
+                        { en: 'Filtered Amount', bn: 'মোট পরিমাণ', value: `৳ ${money(filteredTotal)}`, sub: `${bn(money(filteredTotal))} টাকা` },
+                        { en: 'Average Donation', bn: 'গড় অনুদান', value: `৳ ${money(avg)}`, sub: `প্রতি দানে ${bn(money(avg))} টাকা` }
+                    ],
                     stamp: now,
                     line: `${filterSummary()} | Records: ${count(table.rows({ search: 'applied' }).count())} | Generated: ${now}`,
                     filename: `donation-register-${new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16).replace(/[-:T]/g, '')}`
@@ -111,16 +115,13 @@ $(function () {
 
     const applyFilters = () => {
         Object.entries(FILTERS).forEach(([k, sel]) => state[k] = String($(sel).val() ?? '').trim());
-        const badRange = state.from && state.to && state.from > state.to;
-        $('#fTo').toggleClass('is-invalid', !!badRange);
-        if (badRange) return toast('"To" date must be on or after "From" date.', 'warning');
         syncUrl();
         table.search(state.q).draw();
     };
 
-    $('#fFund, #fMethod, #fStatus, #fDistrict, #fFrom, #fTo').on('change', applyFilters);
+    $('#fFund, #fMethod, #fStatus, #fDistrict').on('change', applyFilters);
     $('#fQ').on('input', debounce(applyFilters, 300));
-    $('#btnClear').on('click', () => { Object.values(FILTERS).forEach((sel) => $(sel).val('')); $('#fTo').removeClass('is-invalid'); applyFilters(); });
+    $('#btnClear').on('click', () => { Object.values(FILTERS).forEach((sel) => $(sel).val('')); applyFilters(); });
     $('[data-export]').on('click', function () { table.button(`${$(this).data('export')}:name`).trigger(); });
 
     table.rows.add(generate(ROWS));
